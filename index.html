@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spinning">
+<meta name="theme-color" content="#0d0f14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Rutinas de Spinning</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f14; --panel:#161a23; --panel2:#1e2330; --line:#2a3142;
+  --txt:#eef1f7; --mut:#9aa4b8;
+  --z1:#3b9eff; --z2:#2ecc71; --z3:#ff9f1c; --z4:#ff3b5c;
+  --acc:#ff3b5c; --acc2:#ff9f1c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:Inter,-apple-system,system-ui,sans-serif;line-height:1.5;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+html{background:var(--bg)}
+.wrap{max-width:1100px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+h1,h2,h3{font-family:'Archivo Black',Inter,sans-serif;letter-spacing:.3px}
+.hero{border-radius:22px;padding:34px 26px;background:
+  radial-gradient(circle at 85% 20%,rgba(255,59,92,.35),transparent 45%),
+  radial-gradient(circle at 10% 90%,rgba(255,159,28,.25),transparent 45%),var(--panel);
+  border:1px solid var(--line);position:relative;overflow:hidden}
+.hero h1{font-size:clamp(30px,6vw,56px);line-height:1.05}
+.hero h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);max-width:640px;margin-top:10px}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.stat b{font-family:'Archivo Black';font-size:22px;display:block}
+.stat small{color:var(--mut)}
+section{margin-top:40px}
+section>h2{font-size:24px;margin-bottom:6px}
+section>p.sub{color:var(--mut);margin-bottom:18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.rcard{display:flex;flex-direction:column;gap:10px;position:relative}
+.rcard .tag{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--c)}
+.rcard h3{font-size:21px}
+.rcard .meta{display:flex;gap:14px;color:var(--mut);font-size:14px}
+.profile{display:flex;align-items:flex-end;gap:1px;height:60px;background:var(--panel2);border-radius:10px;padding:6px;overflow:hidden}
+.profile div{border-radius:3px 3px 0 0;min-width:2px}
+.rcard p{color:var(--mut);font-size:14px;flex:1}
+.btn{border:none;cursor:pointer;font:800 15px Inter;border-radius:12px;padding:12px 18px;color:#fff;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--panel2);border:1px solid var(--line)}
+/* zonas */
+.zones{display:grid;gap:10px}
+.zone{display:grid;grid-template-columns:70px 1fr;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;border-left:6px solid var(--c)}
+.zone .n{font-family:'Archivo Black';font-size:22px;color:var(--c)}
+.zone b{display:block}
+.zone small{color:var(--mut)}
+.icon{font-size:30px;margin-bottom:6px}
+.card h3{font-size:17px;margin-bottom:6px}
+.card p,.card li{color:var(--mut);font-size:14px}
+.card ul{padding-left:18px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;border-top:4px solid var(--c)}
+.day b{display:block;font-size:13px;color:var(--mut)}
+.day span{font-weight:800;font-size:13px}
+@media(max-width:700px){.week{grid-template-columns:repeat(2,1fr)}.zone{grid-template-columns:52px 1fr}}
+.note{background:rgba(255,159,28,.08);border:1px solid rgba(255,159,28,.35);border-radius:14px;padding:14px 16px;color:#ffd9a3;font-size:14px;margin-top:16px}
+/* timer overlay */
+#timer{position:fixed;inset:0;-webkit-user-select:none;user-select:none;background:var(--bg);z-index:50;display:none;flex-direction:column;overflow-y:auto}
+#timer.on{display:flex}
+.tbar{display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;border-bottom:1px solid var(--line)}
+.tbar h3{font-size:18px}
+.tmain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px;gap:14px;transition:background .4s}
+.ring{position:relative;width:min(78vw,340px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#tClock{font-family:'Archivo Black';font-size:clamp(54px,15vw,92px);line-height:1}
+#tSeg{font-weight:800;font-size:clamp(18px,4.5vw,26px);margin-top:6px;padding:0 20px}
+#tStep{color:var(--mut);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}
+.chip b{color:var(--c,#fff)}
+#tTip{color:var(--mut);max-width:520px;text-align:center;font-size:15px}
+#tNext{color:var(--mut);font-size:14px}
+.ctrls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ctrls .btn{min-width:110px}
+.tprog{padding:0 18px calc(18px + env(safe-area-inset-bottom))}
+.tl{display:flex;height:18px;border-radius:8px;overflow:hidden;gap:1px;background:var(--panel2);position:relative}
+.tl div{opacity:.35}
+.tl div.done{opacity:1}
+.tl div.cur{opacity:1;outline:2px solid #fff;outline-offset:-2px}
+.tinfo{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:6px}
+.opts{display:flex;gap:14px;justify-content:center;color:var(--mut);font-size:14px}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+footer{margin-top:50px;color:var(--mut);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>Rutinas de <span>Spinning</span></h1>
+    <p>Cuatro sesiones con temporizador guiado: quema de grasa con intervalos, piernas fuertes con subidas, cardio constante y un Tabata express. Elige una, presiona <b>Iniciar</b> y sigue la cadencia, el esfuerzo y la posición que marca cada bloque.</p>
+    <div class="stats">
+      <div class="stat"><b>4</b><small>rutinas</small></div>
+      <div class="stat"><b>20–40</b><small>minutos</small></div>
+      <div class="stat"><b>3–5</b><small>sesiones / semana</small></div>
+      <div class="stat"><b>60–120</b><small>RPM de trabajo</small></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>Elige tu rutina</h2>
+    <p class="sub">La barra muestra el perfil de intensidad: más alta y roja = más esfuerzo.</p>
+    <div class="grid" id="routines"></div>
+  </section>
+
+  <section>
+    <h2>Escala de esfuerzo (1–10)</h2>
+    <p class="sub">Si no tienes pulsómetro, usa cómo te sientes. Cada bloque indica el nivel objetivo.</p>
+    <div class="zones">
+      <div class="zone" style="--c:var(--z1)"><div class="n">1–3</div><div><b>Recuperación</b><small>Puedes platicar sin problema. Pedaleo suelto, poca resistencia. ~50–60% FC máx.</small></div></div>
+      <div class="zone" style="--c:var(--z2)"><div class="n">4–6</div><div><b>Moderado / quema de grasa</b><small>Respiras más fuerte pero hablas en frases cortas. Ritmo sostenible. ~60–75% FC máx.</small></div></div>
+      <div class="zone" style="--c:var(--z3)"><div class="n">7–8</div><div><b>Fuerte / subida</b><small>Solo dices palabras sueltas. Resistencia alta o ritmo exigente. ~75–88% FC máx.</small></div></div>
+      <div class="zone" style="--c:var(--z4)"><div class="n">9–10</div><div><b>Máximo / sprint</b><small>No puedes hablar. Solo aguanta segundos. ~90%+ FC máx.</small></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Las 3 posiciones</h2>
+    <div class="grid">
+      <div class="card"><div class="icon">🪑</div><h3>Sentado (llano)</h3><p>Espalda neutra, hombros relajados, manos suaves en el manubrio. Es la base de calentamiento, recuperación y cadencia alta (80–110 RPM).</p></div>
+      <div class="card"><div class="icon">⛰️</div><h3>Subida</h3><p>Resistencia alta y cadencia baja (60–75 RPM). Sentado empuja con talón y glúteo; de pie, cadera sobre el sillín y peso en las piernas, no en los brazos.</p></div>
+      <div class="card"><div class="icon">⚡</div><h3>Sprint</h3><p>Resistencia media para no "rebotar", cadencia 100–120 RPM. Si la pierna brinca en el sillín, súbele un poco a la resistencia.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>¿Qué trabaja cada cadencia?</h2>
+    <div class="grid">
+      <div class="card" style="border-top:4px solid var(--z3)"><h3>55–70 RPM · Fuerza</h3><p>Pedalear lento con mucha resistencia fortalece cuádriceps, glúteos e isquiotibiales, como cargar más peso en el gimnasio. Úsalo con moderación y nunca por debajo de ~55 RPM para cuidar rodillas.</p></div>
+      <div class="card" style="border-top:4px solid var(--z2)"><h3>80–95 RPM · Resistencia</h3><p>El ritmo natural de la mayoría. Ideal para bloques largos que queman grasa y construyen base aeróbica.</p></div>
+      <div class="card" style="border-top:4px solid var(--z4)"><h3>100–120 RPM · Velocidad</h3><p>Mejora la eficiencia del pedaleo y dispara el gasto calórico en intervalos cortos. Sin despegarte del sillín.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Plan semanal sugerido</h2>
+    <p class="sub">Deja 48 h entre sesiones de alta intensidad (HIIT y Tabata).</p>
+    <div class="week">
+      <div class="day" style="--c:var(--z4)"><b>Lun</b><span>Quema Grasa HIIT</span></div>
+      <div class="day" style="--c:var(--z1)"><b>Mar</b><span>Descanso o caminar</span></div>
+      <div class="day" style="--c:var(--z3)"><b>Mié</b><span>Piernas de Acero</span></div>
+      <div class="day" style="--c:var(--z2)"><b>Jue</b><span>Cardio Constante</span></div>
+      <div class="day" style="--c:var(--z4)"><b>Vie</b><span>Tabata Express</span></div>
+      <div class="day" style="--c:var(--z2)"><b>Sáb</b><span>Cardio Constante</span></div>
+      <div class="day" style="--c:var(--z1)"><b>Dom</b><span>Descanso</span></div>
+    </div>
+    <p class="note"><b>Principiante:</b> empieza 2 semanas solo con Cardio Constante (3 veces por semana) y después agrega una sesión intensa por semana.</p>
+  </section>
+
+  <section>
+    <h2>Claves para resultados</h2>
+    <div class="grid">
+      <div class="card"><div class="icon">🔧</div><h3>Ajusta la bici</h3><ul><li>Sillín a la altura de la cadera parado junto a la bici.</li><li>Con el pedal abajo, rodilla ligeramente flexionada (~25°).</li><li>Manubrio a la altura del sillín o un poco más alto.</li></ul></div>
+      <div class="card"><div class="icon">🍽️</div><h3>Bajar de peso</h3><ul><li>El spinning suma gasto, pero el resultado depende sobre todo de un déficit calórico moderado.</li><li>Prioriza proteína y verduras; evita "compensar" con bebidas azucaradas.</li><li>Duerme 7–8 h: ayuda a recuperar y controlar el apetito.</li></ul></div>
+      <div class="card"><div class="icon">🦵</div><h3>Piernas más fuertes</h3><ul><li>Combina subidas con 2 días de sentadilla, zancada y puente de glúteo.</li><li>Sube la resistencia poco a poco cada semana.</li><li>Estira cuádriceps, isquios y pantorrilla al terminar.</li></ul></div>
+      <div class="card"><div class="icon">💧</div><h3>Seguridad</h3><ul><li>Hidrátate: 500 ml antes y sorbos en cada recuperación.</li><li>Si tienes problemas cardiacos, de presión o rodillas, consulta a tu médico antes de hacer intervalos.</li><li>Mareo o dolor en el pecho = para de inmediato.</li></ul></div>
+    </div>
+  </section>
+
+  <footer>Funciona sin internet una vez instalada. El temporizador emite pitidos y puede anunciar cada bloque por voz (sube el volumen y quita el modo silencio).</footer>
+</div>
+
+<!-- TEMPORIZADOR -->
+<div id="timer">
+  <div class="tbar">
+    <h3 id="tTitle">Rutina</h3>
+    <button class="btn ghost" id="bClose">✕ Salir</button>
+  </div>
+  <div class="tmain" id="tMain">
+    <div class="ring">
+      <svg viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="90" fill="none" stroke="#1e2330" stroke-width="12"/>
+        <circle id="arc" cx="100" cy="100" r="90" fill="none" stroke="#ff3b5c" stroke-width="12" stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="0"/>
+      </svg>
+      <div class="center">
+        <div id="tStep">Bloque 1</div>
+        <div id="tClock">00:00</div>
+        <div id="tSeg">Listo</div>
+      </div>
+    </div>
+    <div class="chips">
+      <div class="chip">🔄 <b id="cRpm">—</b> RPM</div>
+      <div class="chip" id="chipRpe">🔥 Esfuerzo <b id="cRpe">—</b>/10</div>
+      <div class="chip">🧍 <b id="cPos">—</b></div>
+    </div>
+    <div id="tTip"></div>
+    <div id="tNext"></div>
+    <div class="ctrls">
+      <button class="btn ghost" id="bPrev">⏮ Anterior</button>
+      <button class="btn" id="bPlay">▶ Iniciar</button>
+      <button class="btn ghost" id="bNext">Siguiente ⏭</button>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="oBeep" checked> Pitidos</label>
+      <label><input type="checkbox" id="oVoice" checked> Voz</label>
+    </div>
+  </div>
+  <div class="tprog">
+    <div class="tl" id="tl"></div>
+    <div class="tinfo"><span id="tElapsed">0:00 transcurrido</span><span id="tLeft">0:00 restante</span></div>
+  </div>
+</div>
+
+<script>
+// ---------- Datos ----------
+const S=(name,sec,rpm,rpe,pos,tip)=>({name,sec,rpm,rpe,pos,tip});
+const rep=(n,arr)=>{let o=[];for(let i=1;i<=n;i++)arr.forEach(s=>o.push({...s,name:s.name+' '+i+'/'+n}));return o;};
+
+const ROUTINES=[
+ {id:'hiit',tag:'Bajar de peso',color:'var(--z4)',title:'Quema Grasa HIIT',
+  desc:'Sprints cortos con recuperación activa. Máximo gasto calórico en poco tiempo y efecto post-ejercicio.',
+  segs:[
+   S('Calentamiento',300,'80–90',3,'Sentado','Pedaleo suelto, resistencia baja. Mueve hombros y cuello.'),
+   S('Activación',120,'90–95',5,'Sentado','Sube un cuarto de vuelta de resistencia. Respira profundo.'),
+   ...rep(8,[
+     S('Sprint',30,'110+',9,'Sentado','¡Todo! Resistencia media, sin rebotar en el sillín.'),
+     S('Recuperación',90,'80',3,'Sentado','Baja la resistencia, toma agua, respira por la nariz.')
+   ]),
+   S('Bloque tempo',300,'85–95',6,'Sentado','Ritmo constante y exigente. Mantén la cadencia estable.'),
+   ...rep(4,[
+     S('Sprint de pie',20,'100–110',9,'De pie','Cadera sobre el sillín, peso en las piernas.'),
+     S('Recuperación',40,'75',3,'Sentado','Siéntate y suelta las piernas.')
+   ]),
+   S('Vuelta a la calma',240,'70–80',2,'Sentado','Resistencia mínima. Deja que baje el pulso.')
+  ]},
+ {id:'legs',tag:'Piernas',color:'var(--z3)',title:'Piernas de Acero',
+  desc:'Subidas con resistencia alta y cadencia baja para fortalecer glúteos, cuádriceps e isquiotibiales.',
+  segs:[
+   S('Calentamiento',300,'85',3,'Sentado','Pedaleo circular: empuja y jala el pedal.'),
+   ...rep(3,[
+     S('Subida sentado',180,'60–70',7,'Sentado','Resistencia alta. Empuja desde el talón y aprieta glúteo.'),
+     S('Cima de pie',60,'60–65',8,'De pie','Suma resistencia y párate. No te apoyes en los brazos.'),
+     S('Recuperación',120,'85',3,'Sentado','Quita resistencia y gira las piernas.')
+   ]),
+   ...rep(4,[
+     S('Fuerza lenta',60,'55–60',8,'Sentado','Muy pesado y controlado. Si duele la rodilla, baja resistencia.'),
+     S('Giro suave',60,'90',4,'Sentado','Ligero y rápido para soltar el ácido.')
+   ]),
+   S('Escalera: nivel 6',60,'70',6,'Sentado','Empieza la escalera final.'),
+   S('Escalera: nivel 7',60,'70',7,'Sentado','Un poco más de resistencia.'),
+   S('Escalera: nivel 8',60,'70',8,'De pie','Párate y sostén.'),
+   S('Escalera: nivel 9',60,'65–70',9,'De pie','¡Último minuto, a la cima!'),
+   S('Vuelta a la calma',300,'70–80',2,'Sentado','Suelta todo. Después estira cuádriceps y glúteos.')
+  ]},
+ {id:'cardio',tag:'Principiante · Resistencia',color:'var(--z2)',title:'Cardio Constante',
+  desc:'Bloques largos en zona moderada con pequeños empujones. Ideal para empezar y quemar grasa sin agotarte.',
+  segs:[
+   S('Calentamiento',300,'80–85',3,'Sentado','Resistencia baja, postura cómoda.'),
+   ...rep(4,[
+     S('Ritmo base',240,'85–95',5,'Sentado','Respiración controlada, debes poder decir frases cortas.'),
+     S('Empujón',60,'100',7,'Sentado','Acelera la cadencia sin cambiar resistencia.')
+   ]),
+   S('Vuelta a la calma',300,'70–80',2,'Sentado','Baja el ritmo poco a poco.')
+  ]},
+ {id:'tabata',tag:'Bajar de peso · Avanzado',color:'var(--acc2)',title:'Tabata Express',
+  desc:'Dos rondas Tabata (20 s máximo / 10 s descanso × 8). Corto y muy intenso, para cuando hay poco tiempo.',
+  segs:[
+   S('Calentamiento',300,'85–95',4,'Sentado','Sube gradualmente a esfuerzo 5 al final.'),
+   ...rep(8,[
+     S('Tabata A',20,'110+',10,'Sentado','¡Máximo esfuerzo!'),
+     S('Pausa',10,'60',2,'Sentado','Solo gira suave.')
+   ]),
+   S('Recuperación',120,'80',3,'Sentado','Agua y respira. Viene la segunda ronda.'),
+   ...rep(8,[
+     S('Tabata B',20,'100+',10,'De pie','¡Máximo esfuerzo de pie!'),
+     S('Pausa',10,'60',2,'Sentado','Siéntate y gira suave.')
+   ]),
+   S('Vuelta a la calma',300,'70–80',2,'Sentado','Recupera y estira al terminar.')
+  ]}
+];
+
+const zoneColor=r=>r<=3?'#3b9eff':r<=6?'#2ecc71':r<=8?'#ff9f1c':'#ff3b5c';
+const fmt=s=>{s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60),x=s%60;return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');};
+const fmtShort=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const total=r=>r.segs.reduce((a,s)=>a+s.sec,0);
+
+// ---------- Tarjetas ----------
+const wrap=document.getElementById('routines');
+ROUTINES.forEach(r=>{
+  const t=total(r);
+  const prof=r.segs.map(s=>`<div style="flex:${s.sec};height:${s.rpe*10}%;background:${zoneColor(s.rpe)}"></div>`).join('');
+  const peaks=r.segs.filter(s=>s.rpe>=8).length;
+  const el=document.createElement('div');
+  el.className='card rcard';el.style.setProperty('--c',r.color);
+  el.innerHTML=`<div class="tag">${r.tag}</div><h3>${r.title}</h3>
+   <div class="meta"><span>⏱ ${Math.round(t/60)} min</span><span>🔥 ${peaks} picos</span><span>📋 ${r.segs.length} bloques</span></div>
+   <div class="profile">${prof}</div><p>${r.desc}</p>
+   <button class="btn">▶ Iniciar rutina</button>`;
+  el.querySelector('button').onclick=()=>openTimer(r);
+  wrap.appendChild(el);
+});
+
+// ---------- Temporizador ----------
+const $=id=>document.getElementById(id);
+let R=null,idx=0,left=0,running=false,last=0,loop=null,pre=0,ac=null,wake=null,lastBeep=-1;
+const CIRC=565.5;
+
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function beep(f=880,d=.12,v=.25){if(!$('oBeep').checked||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='square';g.gain.value=v;o.connect(g);g.connect(ac.destination);const t=ac.currentTime;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d);}
+function say(txt){if(!$('oVoice').checked||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='es-MX';u.rate=1.05;speechSynthesis.speak(u);}catch(e){}}
+async function lock(on){try{if(on&&'wakeLock' in navigator){wake=await navigator.wakeLock.request('screen');}else if(wake){await wake.release();wake=null;}}catch(e){}}
+
+function openTimer(r){
+  R=r;idx=0;left=r.segs[0].sec;running=false;pre=0;
+  $('tTitle').textContent=r.title;
+  $('tl').innerHTML=r.segs.map(s=>`<div style="flex:${s.sec};background:${zoneColor(s.rpe)}"></div>`).join('');
+  $('timer').classList.add('on');document.body.style.overflow='hidden';
+  render();
+}
+function closeTimer(){pause();$('timer').classList.remove('on');document.body.style.overflow='';try{speechSynthesis.cancel()}catch(e){}}
+
+function announce(){const s=R.segs[idx];say(`${s.name.replace(/ \d+\/\d+$/,'')}. ${fmtSpeech(s.sec)}. ${s.rpm} R P M. Esfuerzo ${s.rpe}.`);}
+function fmtSpeech(sec){const m=Math.floor(sec/60),s=sec%60;return (m?m+(m>1?' minutos':' minuto'):'')+(m&&s?' y ':'')+(s?s+' segundos':'');}
+
+function play(){
+  audio();
+  if(running)return pause();
+  running=true;last=performance.now();lock(true);
+  $('bPlay').textContent='⏸ Pausa';
+  const fresh=idx===0&&left===R.segs[0].sec;
+  if(fresh){pre=5;say('Prepárate. Comenzamos en 5 segundos.');}
+  loop=setInterval(tick,100);
+}
+function pause(){running=false;clearInterval(loop);lock(false);$('bPlay').textContent='▶ Continuar';}
+
+function tick(){
+  const now=performance.now(),dt=(now-last)/1000;last=now;
+  if(pre>0){const before=Math.ceil(pre);pre-=dt;const after=Math.ceil(pre);
+    if(after!==before&&after>0&&after<=3)beep(660);
+    if(pre<=0){pre=0;beep(1200,.35);announce();}
+    render();return;}
+  const before=Math.ceil(left);left-=dt;const after=Math.ceil(left);
+  if(after!==before&&after<=3&&after>0)beep(660);
+  if(left<=0){
+    let moved=false;
+    while(left<=0&&idx<R.segs.length-1){idx++;left+=R.segs[idx].sec;moved=true;}
+    if(left<=0){left=0;finish();return;}
+    if(moved){beep(1200,.35);announce();}
+  }
+  render();
+}
+function finish(){pause();$('bPlay').textContent='↺ Repetir';beep(1000,.2);setTimeout(()=>beep(1300,.4),250);say('¡Rutina terminada! Excelente trabajo. No olvides estirar.');
+  $('tSeg').textContent='¡Terminaste! 🎉';$('tTip').textContent='Estira 5 minutos: cuádriceps, isquiotibiales, glúteos y pantorrillas. Hidrátate.';$('tNext').textContent='';
+  idx=R.segs.length;render(true);}
+
+function go(d){if(!R)return;audio();const n=Math.min(Math.max(idx+d,0),R.segs.length-1);idx=n;left=R.segs[idx].sec;pre=0;if(running)announce();render();}
+
+function render(done){
+  const segs=R.segs,i=Math.min(idx,segs.length-1),s=segs[i];
+  const col=zoneColor(s.rpe);
+  const elapsed=segs.slice(0,i).reduce((a,x)=>a+x.sec,0)+(done?s.sec:(s.sec-left));
+  const tot=total(R);
+  $('tElapsed').textContent=fmtShort(elapsed)+' transcurrido';
+  $('tLeft').textContent=fmtShort(tot-elapsed)+' restante';
+  [...$('tl').children].forEach((d,k)=>{d.className=k<i||done?'done':k===i?'cur':'';});
+  if(done)return;
+  if(pre>0){
+    $('tStep').textContent='Prepárate';$('tClock').textContent=Math.ceil(pre);$('tSeg').textContent='Empieza: '+s.name;
+    $('arc').style.strokeDashoffset=CIRC*(1-pre/5);$('arc').style.stroke='#fff';
+  }else{
+    $('tStep').textContent=`Bloque ${i+1} de ${segs.length}`;
+    $('tClock').textContent=fmt(left);$('tSeg').textContent=s.name;
+    $('arc').style.strokeDashoffset=CIRC*(1-left/s.sec);$('arc').style.stroke=col;
+  }
+  $('cRpm').textContent=s.rpm;$('cRpe').textContent=s.rpe;$('cPos').textContent=s.pos;
+  $('chipRpe').style.setProperty('--c',col);
+  $('tTip').textContent=s.tip;
+  const nx=segs[i+1];$('tNext').textContent=nx?`Siguiente: ${nx.name} · ${fmtShort(nx.sec)} · esfuerzo ${nx.rpe}`:'Último bloque';
+  $('tMain').style.background=`radial-gradient(circle at 50% 40%, ${col}22, transparent 60%)`;
+  $('tClock').style.color=(left<=3&&pre<=0)?col:'';
+}
+
+$('bPlay').onclick=()=>{if(idx>=R.segs.length){idx=0;left=R.segs[0].sec;}play();};
+$('bNext').onclick=()=>go(1);
+$('bPrev').onclick=()=>go(-1);
+$('bClose').onclick=closeTimer;
+document.addEventListener('keydown',e=>{if(!$('timer').classList.contains('on'))return;
+  if(e.code==='Space'){e.preventDefault();$('bPlay').click();}
+  if(e.code==='ArrowRight')go(1);if(e.code==='ArrowLeft')go(-1);if(e.code==='Escape')closeTimer();});
+document.addEventListener('visibilitychange',()=>{if(running&&document.visibilityState==='visible')lock(true);});
+if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>
